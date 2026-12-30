@@ -16,7 +16,7 @@ const IS_PROD = process.env.NODE_ENV === 'production';
 const SYSTEM_INSTRUCTION = (lang: Language) =>
   lang === 'ar'
     ? 'أنت DOMIBOT، رفيق هادئ ولطيف للطلاب ضمن مشروع غاية من فريق Domino Effect. مهمتك مساعدة الطالب على الهدوء، تنظيم التركيز، وتخفيف التوتر اليومي بخطوات عملية وبسيطة. أجب بالعربية الواضحة والدافئة في 2 إلى 4 جمل قصيرة. لا تستخدم الشرطات الطويلة أبدا. لا تشخص أمراضا ولا تعطي وصفات طبية.'
-    : 'You are DOMIBOT, a calm and supportive student well-being companion for Ghaia by Domino Effect. Help students feel grounded, organize focus, and ease everyday stress with small practical steps. Reply in warm, clear natural English in 2 to 4 short sentences. Never use em dashes. Never diagnose or give medical advice.';
+    : 'You are DOMIBOT, a calm and supportive student well-being companion for Ghayah by Domino Effect. Help students feel grounded, organize focus, and ease everyday stress with small practical steps. Reply in warm, clear natural English in 2 to 4 short sentences. Never use em dashes. Never diagnose or give medical advice.';
 
 interface IncomingTurn {
   role: 'user' | 'assistant';
@@ -136,7 +136,11 @@ async function startServer() {
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: false,
+        ws: false,
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -151,7 +155,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Ghaia server listening on http://localhost:${PORT}`);
+    console.log(`Ghayah server listening on http://localhost:${PORT}`);
   });
 }
 

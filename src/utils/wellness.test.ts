@@ -1,94 +1,94 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
+import test from 'node:test';
 import {
+  buildWeeklyChartData,
   calculateAverageSocialHours,
   calculateHabitStreak,
   calculateTotals,
-  classifyQuiz,
+  countCompletedHabits,
   createEmptyEntry,
+  evaluateQuiz,
   formatCountdown,
-  generateOfflineReply,
   getBreathPhase,
-} from './wellness';
+} from './wellness.ts';
 
 test('formatCountdown formats minutes and seconds with zero padding', () => {
-  assert.deepEqual(formatCountdown(1500), {
-    minutes: '25',
-    seconds: '00',
-    display: '25:00',
-  });
-  assert.deepEqual(formatCountdown(65), {
-    minutes: '01',
-    seconds: '05',
-    display: '01:05',
-  });
-  assert.deepEqual(formatCountdown(-10), {
-    minutes: '00',
-    seconds: '00',
-    display: '00:00',
-  });
+  assert.deepEqual(formatCountdown(1500), { minutes: '25', seconds: '00', display: '25:00' });
+  assert.deepEqual(formatCountdown(65), { minutes: '01', seconds: '05', display: '01:05' });
+  assert.deepEqual(formatCountdown(-4), { minutes: '00', seconds: '00', display: '00:00' });
 });
 
-test('classifyQuiz maps answers to correct insight keys', () => {
-  assert.equal(classifyQuiz({ focusControl: null, dailyTaskDifficulty: true }), null);
-  assert.equal(classifyQuiz({ focusControl: true, dailyTaskDifficulty: false }), 'balanced');
-  assert.equal(classifyQuiz({ focusControl: false, dailyTaskDifficulty: false }), 'scattered');
-  assert.equal(classifyQuiz({ focusControl: false, dailyTaskDifficulty: true }), 'overwhelmed');
-  assert.equal(classifyQuiz({ focusControl: true, dailyTaskDifficulty: true }), 'steadyFocus');
-});
-
-test('calculateHabitStreak counts consecutive logged days and preserves active streak from yesterday', () => {
-  const entries = {
-    '2026-12-27': { ...createEmptyEntry('2026-12-27'), readBook: true },
-    '2026-12-28': { ...createEmptyEntry('2026-12-28'), readBook: true },
-    '2026-12-29': { ...createEmptyEntry('2026-12-29'), readBook: true },
-  };
-  assert.equal(calculateHabitStreak(entries, 'readBook', '2026-12-30'), 3);
-  assert.equal(
-    calculateHabitStreak(
-      { ...entries, '2026-12-30': { ...createEmptyEntry('2026-12-30'), readBook: true } },
-      'readBook',
-      '2026-12-30'
-    ),
-    4
+test('evaluateQuiz scores 10 questions and routes sports/hobbies/personality to matching tools', () => {
+  const res = evaluateQuiz(
+    {
+      focusControl: 'no',
+      energyLevels: 'no',
+      mentalClutter: 'yes',
+    },
+    {
+      selectedSports: ['running'],
+      selectedHobbies: ['journaling'],
+      personalityType: 'INFP',
+    }
   );
-  assert.equal(calculateHabitStreak(entries, 'drewPicture', '2026-12-30'), 0);
+  assert.equal(res.totalQuestions, 10);
+  assert.equal(res.answeredCount, 3);
+  assert.equal(res.scorePercent, 0);
+  assert.equal(res.level, 'overloaded');
+  assert.ok(res.recommendedPages.includes('timer'));
+  assert.ok(res.recommendedPages.includes('sports'));
+  assert.ok(res.recommendedPages.includes('journal'));
 });
 
-test('calculateAverageSocialHours and calculateTotals aggregate saved logs', () => {
+test('countCompletedHabits includes both built-in and custom habits', () => {
+  const entry = {
+    ...createEmptyEntry('2026-12-30'),
+    habits: { readBook: true, sleepOnTime: true, tidyDesk: false },
+    customHabitsDone: { c1: true, c2: false },
+  };
+  assert.equal(countCompletedHabits(entry), 3);
+});
+
+test('calculateHabitStreak counts consecutive completed days', () => {
   const entries = {
-    '2026-12-28': {
-      ...createEmptyEntry('2026-12-28'),
-      socialHours: 2,
+    '2026-12-30': { ...createEmptyEntry('2026-12-30'), habits: { readBook: true } },
+    '2026-12-29': { ...createEmptyEntry('2026-12-29'), habits: { readBook: true } },
+    '2026-12-28': { ...createEmptyEntry('2026-12-28'), habits: { readBook: false } },
+  };
+  assert.equal(calculateHabitStreak(entries, 'readBook', '2026-12-30'), 2);
+});
+
+test('calculateTotals and buildWeeklyChartData include sport minutes and top mood', () => {
+  const entries = {
+    '2026-12-30': {
+      ...createEmptyEntry('2026-12-30'),
       focusSessions: 2,
-      focusMinutes: 50,
+      focusMinutes: 52,
+      sportMinutes: 35,
+      breathingCycles: 5,
+      socialHours: 2,
+      mood: 'calm' as const,
     },
     '2026-12-29': {
       ...createEmptyEntry('2026-12-29'),
       socialHours: 4,
-      focusSessions: 1,
-      focusMinutes: 35,
+      sportMinutes: 20,
+      mood: 'calm' as const,
     },
-    '2026-12-30': createEmptyEntry('2026-12-30'),
   };
   assert.equal(calculateAverageSocialHours(entries), 3);
-  assert.deepEqual(calculateTotals(entries), { totalSessions: 3, totalMinutes: 85 });
-  assert.equal(calculateAverageSocialHours({}), null);
+  const totals = calculateTotals(entries);
+  assert.equal(totals.totalMinutes, 52);
+  assert.equal(totals.totalSportMinutes, 55);
+  assert.equal(totals.topMood, 'calm');
+  const chart = buildWeeklyChartData(entries, 'en', '2026-12-30');
+  assert.equal(chart.length, 7);
+  assert.equal(chart[6].sportMinutes, 35);
 });
 
-test('getBreathPhase transitions cleanly across 4-4-6 cycle', () => {
-  assert.equal(getBreathPhase(0).phase, 'inhale');
-  assert.equal(getBreathPhase(4).phase, 'hold');
-  assert.equal(getBreathPhase(8).phase, 'exhale');
-  assert.equal(getBreathPhase(14).phase, 'inhale');
-  assert.equal(getBreathPhase(14).cycleCount, 1);
-});
-
-test('generateOfflineReply returns contextual Arabic and English support without em dashes', () => {
-  const arReply = generateOfflineReply('أشعر بضغط الدراسة', 'ar');
-  const enReply = generateOfflineReply('I feel anxious before exams', 'en');
-  assert.ok(arReply.includes('25 دقيقة'));
-  assert.ok(enReply.length > 20);
-  assert.equal(arReply.includes('—'), false);
-  assert.equal(enReply.includes('—'), false);
+test('getBreathPhase supports calm-446, box-4444, and sleep-478 patterns', () => {
+  assert.equal(getBreathPhase(2, 'calm-446').phase, 'inhale');
+  assert.equal(getBreathPhase(10, 'calm-446').phase, 'exhale');
+  assert.equal(getBreathPhase(14, 'box-4444').phase, 'hold');
+  assert.equal(getBreathPhase(12, 'sleep-478').phase, 'exhale');
 });
