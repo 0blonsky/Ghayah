@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cairo", "Tajawal", sans-serif;
+  --font-body: "Tajawal", "Cairo", sans-serif;
+
+  --color-lavender-light: #f6f7fe;
+  --color-lavender-mid: #e6e8fb;
+  --color-lavender-deep: #d4d8f8;
+
+  --color-slate-deep: #35534e;
+  --color-slate-mid: #43645e;
+  --color-slate-ink: #324a46;
+  --color-slate-muted: #5d6e6b;
+
+  --color-teal-core: #0d7c8b;
+  --color-teal-bright: #1192a3;
+  --color-teal-glow: #66aeb7;
+  --color-meadow-green: #69b75e;
+
+  --color-blue-calm: #5b788b;
+  --color-blue-mist: #8fa5b3;
+
+  --color-pill-navy: #0e1c6b;
+  --color-pill-start: #f5f7ff;
+  --color-pill-end: #b7c2ef;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--color-slate-ink);
+    background-color: var(--color-lavender-light);
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  input,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+/* Exact prototype slide atmospheres */
+.bg-slide-lavender {
+  background: radial-gradient(
+      circle at 18% 18%,
+      #ffffff 0%,
+      #f6f7ff 40%,
+      #e1e4fb 78%,
+      #d4d9fb 100%
+    );
+}
+
+.bg-slide-lavender-soft {
+  background: radial-gradient(
+      circle at 80% 10%,
+      #ffffff 0%,
+      #f5f6ff 38%,
+      #dde1f8 78%,
+      #cfd6f7 100%
+    );
+}
+
+.bg-slide-slate {
+  background: #35534e;
+}
+
+.bg-slide-teal {
+  background: radial-gradient(
+      circle at 86% 24%,
+      #7cb9be 0%,
+      #2a909b 36%,
+      #0c7c8a 74%,
+      #097280 100%
+    );
+}
+
+.bg-slide-calm-blue {
+  background: radial-gradient(
+      circle at 22% 16%,
+      #9bb0bc 0%,
+      #708a9b 34%,
+      #587587 72%,
+      #506d7f 100%
+    );
+}
+
+.pill-badge-light {
+  background: linear-gradient(90deg, #f7f8ff 0%, #c6cef3 55%, #b1bce9 100%);
+  color: #0d1c6e;
+}
+
+.pill-badge-light-rtl {
+  background: linear-gradient(270deg, #f7f8ff 0%, #c6cef3 55%, #b1bce9 100%);
+  color: #0d1c6e;
+}
+
+.pill-badge-dark {
+  background: #35534e;
+  color: #ffffff;
+}
+
+.circle-teal-gradient {
+  background: radial-gradient(
+      circle at 75% 70%,
+      #7cc45e 0%,
+      #3da178 48%,
+      #0f838f 92%
+    );
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth slide entrance */
+@keyframes slideFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-in {
+  animation: slideFadeIn 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Breathing airflow animation */
+@keyframes breathWave {
+  0%,
+  100% {
+    transform: translateX(0px) scale(0.95);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translateX(-6px) scale(1.08);
+    opacity: 1;
+  }
+}
+
+.animate-breath-wave {
+  animation: breathWave 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slide-in,
+  .animate-breath-wave {
+    animation: none;
+  }
+}

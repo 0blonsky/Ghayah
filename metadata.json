@@ -1,0 +1,6 @@
+{
+  "name": "Ghaia by Domino Effect",
+  "description": "A calming bilingual Arabic and English student well-being web app by Domino Effect with Pomodoro focus timer, breathing exercises, relaxation soundscapes, daily habit tracking, and DOMIBOT.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
